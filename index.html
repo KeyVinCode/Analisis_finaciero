@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluación financiera del proyecto de SST - Industrias Mecatech</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#1F4E78;--blue:#2F5496;--light:#D9E1F2;--input:#DCE6F1;--green:#E2EFDA;--ink:#1c2733;--mute:#595959;--line:#D9D9D9;--bad:#F8D7DA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f6fa;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:28px 24px 20px}
+header h1{margin:0 0 4px;font-size:1.7rem}
+header p{margin:0;color:var(--light)}
+.kpis{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.kpi{background:#fff;color:var(--navy);border-radius:6px;padding:10px 16px;min-width:190px}
+.kpi small{display:block;color:var(--mute)}
+.kpi b{font-size:1.6rem}
+.kpi span{display:block;font-size:.85rem;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--blue);display:flex;flex-wrap:wrap;gap:2px;padding:0 16px}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;font-size:.92rem}
+nav a:hover,nav a:focus-visible{background:var(--navy);outline:none}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 48px}
+section{margin-top:28px}
+h2{background:var(--blue);color:#fff;margin:0;padding:8px 14px;font-size:1.05rem;border-radius:4px 4px 0 0}
+.box{background:#fff;border:1px solid var(--line);border-top:0;padding:14px 16px;border-radius:0 0 4px 4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th{background:var(--navy);color:#fff;padding:6px 8px;text-align:right;border-bottom:3px solid #163a59;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 8px;text-align:right;border:1px solid var(--line);white-space:nowrap}
+td:first-child{font-weight:600;background:#fff;position:sticky;left:0}
+tr.t td{background:var(--light);font-weight:700}
+tr.k td{background:var(--green);color:var(--navy);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px}
+label{display:flex;flex-direction:column;font-weight:600;font-size:.88rem}
+label small{font-weight:400;color:var(--mute)}
+input,select{margin-top:3px;padding:6px 8px;border:1px solid var(--line);background:var(--input);font:inherit;font-weight:700;color:#0000cc;border-radius:3px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue)}
+.items input{width:110px}
+.items td:first-child{min-width:260px}
+button{background:var(--navy);color:#fff;border:0;padding:8px 16px;font:inherit;font-weight:700;border-radius:3px;cursor:pointer;margin-top:12px}
+.f{background:#f0f4fa;border-left:4px solid var(--blue);padding:8px 12px;margin:10px 0;font-family:Cambria,Georgia,serif;font-size:.95rem;overflow-x:auto;white-space:pre-wrap}
+.f b{font-family:Calibri,Arial,sans-serif;color:var(--navy)}
+.ok{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;background:var(--green);color:#1e5a1e}
+.no{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;background:var(--bad);color:#842029}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-top:14px}
+.ch{position:relative;height:300px}
+.diag{background:var(--green);color:var(--navy);padding:12px 16px;border-radius:4px;margin-top:14px}
+ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:520px){.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Evaluación financiera del proyecto de SST</h1>
+<p>Industrias Mecatech S.A. - Rionegro, Antioquia - Cifras en pesos colombianos (COP) - Horizonte de 6 años</p>
+<div class="kpis">
+<div class="kpi"><small>Valor Presente Neto (VPN)</small><b id="kv"></b><span id="kvd"></span></div>
+<div class="kpi"><small>Tasa Interna de Retorno (TIR)</small><b id="kt"></b><span id="ktd"></span></div>
+<div class="kpi"><small>Retorno sobre la Inversión (ROI)</small><b id="kr"></b><span id="krd"></span></div>
+</div>
+</header>
+<nav>
+<a href="#caso">Caso</a><a href="#params">Parámetros</a><a href="#ahorros">Ahorros</a><a href="#costos">Costos</a><a href="#credito">Crédito</a><a href="#flujo">Flujo de caja</a><a href="#ind">VPN, TIR y ROI</a>
+</nav>
+<main>
+
+<section id="caso">
+<h2>1. Descripción del caso</h2>
+<div class="box">
+<p>Industrias Mecatech fabrica componentes mecánicos para la industria automotriz, tiene 25 años de experiencia y 250 empleados. Sus procesos de corte, soldadura y manipulación de piezas metálicas han producido cortes, quemaduras, caídas, atrapamientos y paradas de producción, con altos costos anuales.</p>
+<p>El proyecto integral de SST incluye EPP especializados, mejoras de infraestructura, tecnología de monitoreo de incidentes, capacitación continua y personal especializado. Se financia con un crédito bancario y sus <b>ingresos son los ahorros</b> por reducir la accidentalidad. Como es un sistema de gestión, <b>no paga impuestos</b> (tasa 0%).</p>
+<p>Pregunta: ¿el ahorro generado compensa la inversión, el costo operativo y la deuda? Se responde con VPN, TIR y ROI, comparando contra la TMRR exigida.</p>
+</div>
+</section>
+
+<section id="params">
+<h2>2. Parámetros editables</h2>
+<div class="box">
+<p>Cambie cualquier valor y todo el análisis se recalcula.</p>
+<div class="grid" id="pg"></div>
+<h3>Costos históricos anuales y reducción esperada</h3>
+<div class="scroll items"><table id="it"></table></div>
+<button id="rs" type="button">Restaurar valores del caso</button>
+</div>
+</section>
+
+<section id="ahorros">
+<h2>3. Ahorros del proyecto (ingresos)</h2>
+<div class="box">
+<div class="f"><b>% reducción (n)</b> = r × (1 + g)^(n - 1)       (modo relativo)
+<b>% reducción (n)</b> = r + g × (n - 1)           (modo puntos porcentuales)
+<b>Ahorro (rubro, n)</b> = Costo histórico × % reducción (n)
+<b>Ingresos (n)</b> = Σ Ahorro de los 5 rubros</div>
+<div class="f" id="s-ah"></div>
+<h3>Porcentaje de reducción</h3>
+<div class="scroll"><table id="t-red"></table></div>
+<h3>Ahorros en pesos</h3>
+<div class="scroll"><table id="t-ah"></table></div>
+<div class="charts"><div class="ch"><canvas id="c1"></canvas></div></div>
+</div>
+</section>
+
+<section id="costos">
+<h2>4. Inversión y costos operativos</h2>
+<div class="box">
+<div class="f"><b>Costo operativo (n)</b> = Costo año 1 × (1 + incremento)^(n - 1)</div>
+<div class="scroll"><table id="t-op"></table></div>
+<ul>
+<li>Inversión: EPP especializados, mejoras de infraestructura y tecnología de monitoreo.</li>
+<li>Operación: personal de SST de medio tiempo, mantenimiento de equipos, capacitación y costos administrativos.</li>
+</ul>
+</div>
+</section>
+
+<section id="credito">
+<h2>5. Amortización del crédito</h2>
+<div class="box">
+<div class="f"><b>Abono a capital</b> = Monto del crédito / Plazo
+<b>Intereses (n)</b> = Saldo inicial (n) × Tasa EA
+<b>Cuota (n)</b> = Abono a capital + Intereses (n)
+<b>Saldo final (n)</b> = Saldo inicial (n) - Abono a capital</div>
+<div class="f" id="s-cr"></div>
+<div class="scroll"><table id="t-cr"></table></div>
+<div class="charts"><div class="ch"><canvas id="c2"></canvas></div></div>
+</div>
+</section>
+
+<section id="flujo">
+<h2>6. Flujo de caja neto</h2>
+<div class="box">
+<div class="f"><b>Flujo antes de impuestos (n)</b> = Ahorros - Costos operativos - Cuota del crédito
+<b>Impuestos (n)</b> = máx(0, Flujo antes de impuestos) × Tasa impositiva
+<b>FCN (n)</b> = Flujo antes de impuestos - Impuestos        (n = 1 a 6)
+<b>FCN (0)</b> = - Inversión inicial</div>
+<div class="scroll"><table id="t-fc"></table></div>
+<div class="charts"><div class="ch"><canvas id="c3"></canvas></div></div>
+</div>
+</section>
+
+<section id="ind">
+<h2>7. Indicadores: VPN, TIR y ROI</h2>
+<div class="box">
+<h3>Valor Presente Neto (VPN)</h3>
+<div class="f"><b>VPN</b> = FCN(0) + Σ FCN(n) / (1 + TMRR)^n,   n = 1 a 6
+Si VPN &gt; 0 el proyecto es viable.</div>
+<div class="scroll"><table id="t-vp"></table></div>
+<div class="f" id="s-vpn"></div>
+<h3>Tasa Interna de Retorno (TIR)</h3>
+<div class="f"><b>TIR</b> es la tasa i que cumple: FCN(0) + Σ FCN(n) / (1 + i)^n = 0
+Se resuelve por iteración (bisección). Si TIR ≥ TMRR el proyecto es viable.</div>
+<div class="f" id="s-tir"></div>
+<div class="charts"><div class="ch"><canvas id="c4"></canvas></div></div>
+<h3>Retorno sobre la Inversión (ROI)</h3>
+<div class="f"><b>Beneficio neto</b> = Σ Ahorros - Σ Costos operativos - Σ Intereses - Σ Impuestos
+<b>Ganancia neta</b> = Beneficio neto - Inversión
+<b>ROI</b> = Ganancia neta / Inversión
+<b>ROI anual promedio</b> = ROI / 6
+El capital del crédito no se resta: solo devuelve la inversión, que ya se descuenta una vez.</div>
+<div class="scroll"><table id="t-roi"></table></div>
+<h3>Referencia: proyecto sin financiación</h3>
+<div class="f"><b>Flujo puro (n)</b> = Ahorros - Costos operativos - Impuestos        <b>Flujo puro (0)</b> = - Inversión</div>
+<div class="scroll"><table id="t-pu"></table></div>
+<p id="s-pu"></p>
+<div class="diag" id="dg"></div>
+</div>
+</section>
+
+</main>
+<script>
+const DEF={inv:14000000,fin:1,rate:.14,plazo:6,tax:0,tmrr:.35,opex:3850000,opexG:.03,mode:1,
+items:[
+{n:"Gastos médicos y hospitalarios",h:12500000,r:.40,g:.10},
+{n:"Indemnizaciones y compensaciones",h:8500000,r:.45,g:.08},
+{n:"Pérdida de productividad",h:16850000,r:.25,g:.07},
+{n:"Costos legales, multas y sanciones",h:8500000,r:.35,g:.10},
+{n:"Primas de seguros y costos administrativos",h:7500000,r:.20,g:.05}]};
+let P=JSON.parse(JSON.stringify(DEF));
+const Y=[0,1,2,3,4,5,6];
+const $=s=>document.querySelector(s);
+const nf=v=>Math.round(v).toLocaleString("es-CO");
+const m=v=>(v<0?"-$":"$")+nf(Math.abs(v));
+const pc=v=>(v*100).toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const npv=(r,f)=>sum(f.map((v,n)=>v/Math.pow(1+r,n)));
+function irr(f){
+let lo=-.99,hi=20;
+if(npv(lo,f)*npv(hi,f)>0)return NaN;
+for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(npv(lo,f)*npv(mid,f)<=0)hi=mid;else lo=mid}
+return(lo+hi)/2}
+function calc(){
+const c={};
+c.red=P.items.map(it=>Y.map(n=>n==0?0:Math.min(1,P.mode==1?it.r*Math.pow(1+it.g,n-1):it.r+it.g*(n-1))));
+c.sav=P.items.map((it,i)=>Y.map(n=>it.h*c.red[i][n]));
+c.ah=Y.map(n=>sum(c.sav.map(r=>r[n])));
+c.hist=sum(P.items.map(i=>i.h));
+c.op=Y.map(n=>n==0?0:P.opex*Math.pow(1+P.opexG,n-1));
+c.loan=P.inv*P.fin;
+c.ini=[c.loan];c.ab=[0];c.int=[0];c.cuo=[0];c.fin=[c.loan];
+for(let n=1;n<=6;n++){
+c.ini[n]=c.fin[n-1];
+c.ab[n]=n<=P.plazo?c.loan/P.plazo:0;
+c.int[n]=c.ini[n]*P.rate;
+c.cuo[n]=c.ab[n]+c.int[n];
+c.fin[n]=c.ini[n]-c.ab[n]}
+c.fnai=Y.map(n=>n==0?0:c.ah[n]-c.op[n]-c.cuo[n]);
+c.imp=Y.map(n=>Math.max(0,c.fnai[n])*P.tax);
+c.fcn=Y.map(n=>n==0?-P.inv:c.fnai[n]-c.imp[n]);
+c.fd=Y.map(n=>1/Math.pow(1+P.tmrr,n));
+c.vp=Y.map(n=>c.fcn[n]*c.fd[n]);
+c.vpa=Y.map(n=>sum(c.vp.slice(0,n+1)));
+c.acu=Y.map(n=>sum(c.fcn.slice(0,n+1)));
+c.vpn=sum(c.vp);
+c.tir=irr(c.fcn);
+c.sAh=sum(c.ah);c.sOp=sum(c.op);c.sInt=sum(c.int);c.sImp=sum(c.imp);
+c.ben=c.sAh-c.sOp-c.sInt-c.sImp;
+c.gan=c.ben-P.inv;
+c.roi=c.gan/P.inv;
+c.roiA=c.roi/6;
+c.pu=Y.map(n=>n==0?-P.inv:(c.ah[n]-c.op[n])-Math.max(0,c.ah[n]-c.op[n])*P.tax);
+c.tirP=irr(c.pu);
+c.vpnP=npv(P.tmrr,c.pu);
+return c}
+function tbl(id,rows,first){
+const h="<tr><th>"+first+"</th>"+Y.map(n=>"<th>Año "+n+"</th>").join("")+"</tr>";
+const b=rows.map(r=>"<tr class='"+(r.c||"")+"'><td>"+r.l+"</td>"+r.v.map(v=>"<td>"+(r.f=="p"?pc(v):r.f=="d"?v.toFixed(4):m(v))+"</td>").join("")+"</tr>").join("");
+$(id).innerHTML=h+b}
+const badge=(ok,t,f)=>"<span class='"+(ok?"ok":"no")+"'>"+(ok?t:f)+"</span>";
+const inputs=[
+["inv","Inversión inicial ($)","m","EPP, infraestructura y tecnología"],
+["fin","Porcentaje financiado con crédito (%)","p","El caso financia el 100%"],
+["rate","Tasa de interés del crédito (EA, %)","p","Efectiva anual"],
+["plazo","Plazo del crédito (años)","i","Máximo 6"],
+["tax","Tasa impositiva (%)","p","0% en un sistema de gestión"],
+["tmrr","TMRR (%)","p","Tasa mínima de retorno requerida"],
+["opex","Costos operativos año 1 ($)","m","Personal, mantenimiento, capacitación, administración"],
+["opexG","Incremento anual de costos operativos (%)","p","Crecimiento anual"]];
+function build(){
+$("#pg").innerHTML=inputs.map(i=>"<label>"+i[1]+"<input type='number' step='any' data-k='"+i[0]+"' data-t='"+i[2]+"' value='"+(i[2]=="p"?+(P[i[0]]*100).toFixed(4):P[i[0]])+"'><small>"+i[3]+"</small></label>").join("")+
+"<label>Incremento del % de reducción<select id='md'><option value='1'>Relativo: 40% × 1,10 = 44%</option><option value='2'>Puntos porcentuales: 40% + 10 = 50%</option></select><small>Cómo crece la reducción cada año</small></label>";
+$("#md").value=P.mode;
+$("#md").onchange=e=>{P.mode=+e.target.value;run()};
+document.querySelectorAll("#pg input").forEach(el=>el.oninput=e=>{
+const v=parseFloat(e.target.value);if(isNaN(v))return;
+P[e.target.dataset.k]=e.target.dataset.t=="p"?v/100:v;run()});
+$("#it").innerHTML="<tr><th>Rubro</th><th>Costo histórico anual ($)</th><th>Reducción año 1 (%)</th><th>Incremento anual (%)</th></tr>"+
+P.items.map((it,i)=>"<tr><td>"+it.n+"</td><td><input type='number' data-i='"+i+"' data-f='h' value='"+it.h+"'></td><td><input type='number' step='any' data-i='"+i+"' data-f='r' value='"+it.r*100+"'></td><td><input type='number' step='any' data-i='"+i+"' data-f='g' value='"+it.g*100+"'></td></tr>").join("");
+document.querySelectorAll("#it input").forEach(el=>el.oninput=e=>{
+const v=parseFloat(e.target.value);if(isNaN(v))return;
+const d=e.target.dataset;P.items[d.i][d.f]=d.f=="h"?v:v/100;run()})}
+const charts={};
+function chart(id,cfg){
+if(charts[id]){charts[id].data=cfg.data;charts[id].update();return}
+charts[id]=new Chart($(id),cfg)}
+const col=["#1F4E78","#2F5496","#5B9BD5","#70AD47","#ED7D31"];
+const base=t=>({responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:t},legend:{position:"bottom"}},scales:{y:{ticks:{callback:v=>"$"+(v/1e6).toFixed(0)+" M"}}}});
+function run(){
+const c=calc(),L=Y.map(n=>"Año "+n);
+const okT=!isNaN(c.tir)&&c.tir>=P.tmrr,okV=c.vpn>0,okR=c.roi>0;
+$("#kv").textContent=m(c.vpn);$("#kvd").innerHTML=badge(okV,"Viable (VPN > 0)","No viable");
+$("#kt").textContent=isNaN(c.tir)?"N/D":pc(c.tir);$("#ktd").innerHTML=badge(okT,"Viable (TIR ≥ TMRR)","No viable");
+$("#kr").textContent=pc(c.roi);$("#krd").innerHTML=badge(okR,"Rentable (ROI > 0)","No rentable");
+tbl("#t-red",P.items.map((it,i)=>({l:it.n,v:c.red[i],f:"p"})),"Rubro");
+tbl("#t-ah",P.items.map((it,i)=>({l:it.n,v:c.sav[i]})).concat([{l:"Ahorros totales (ingresos)",v:c.ah,c:"t"},{l:"Costo anual residual con proyecto",v:Y.map(n=>c.hist-c.ah[n])}]),"Rubro");
+const it0=P.items[0];
+$("#s-ah").innerHTML="<b>Ejemplo, gastos médicos, año 1:</b> "+m(it0.h)+" × "+pc(c.red[0][1])+" = "+m(c.sav[0][1])+"\n<b>Ingresos año 1:</b> "+P.items.map((x,i)=>m(c.sav[i][1])).join(" + ")+" = "+m(c.ah[1]);
+tbl("#t-op",[{l:"Inversión inicial",v:Y.map(n=>n==0?P.inv:0)},{l:"Costos operativos anuales",v:c.op,c:"t"}],"Concepto");
+tbl("#t-cr",[{l:"Saldo inicial",v:c.ini},{l:"Abono a capital",v:c.ab},{l:"Intereses",v:c.int},{l:"Cuota anual total",v:c.cuo,c:"t"},{l:"Saldo final",v:c.fin}],"Concepto");
+$("#s-cr").innerHTML="<b>Año 1:</b> abono = "+m(c.loan)+" / "+P.plazo+" = "+m(c.ab[1])+"   |   intereses = "+m(c.ini[1])+" × "+pc(P.rate)+" = "+m(c.int[1])+"   |   cuota = "+m(c.cuo[1])+"\n<b>Total intereses:</b> "+m(c.sInt)+"   |   <b>Total pagado al banco:</b> "+m(sum(c.cuo));
+tbl("#t-fc",[{l:"Inversión inicial",v:Y.map(n=>n==0?-P.inv:0)},{l:"(+) Ahorros / ingresos",v:c.ah},{l:"(-) Costos operativos",v:c.op},{l:"(-) Cuota del crédito",v:c.cuo},{l:"Flujo antes de impuestos",v:c.fnai,c:"t"},{l:"(-) Impuestos",v:c.imp},{l:"Flujo de caja neto (FCN)",v:c.fcn,c:"k"}],"Concepto");
+tbl("#t-vp",[{l:"FCN",v:c.fcn},{l:"Factor 1 / (1 + TMRR)^n",v:c.fd,f:"d"},{l:"Valor presente del FCN",v:c.vp,c:"t"},{l:"Valor presente acumulado",v:c.vpa},{l:"FCN acumulado sin descontar",v:c.acu}],"Concepto");
+$("#s-vpn").innerHTML="<b>VPN</b> = "+m(c.fcn[0])+" + "+Y.slice(1).map(n=>m(c.fcn[n])+"/"+(1+P.tmrr).toFixed(2)+"^"+n).join(" + ")+"\n<b>VPN</b> = "+m(c.vpn)+"   "+badge(okV,"VPN > 0: viable","VPN ≤ 0: no viable");
+$("#s-tir").innerHTML="<b>TIR</b> = "+(isNaN(c.tir)?"sin solución":pc(c.tir))+"  frente a  <b>TMRR</b> = "+pc(P.tmrr)+"   "+badge(okT,"TIR ≥ TMRR: viable","TIR < TMRR: no viable")+"\nComprobación: VPN a la tasa TIR = "+(isNaN(c.tir)?"-":m(npv(c.tir,c.fcn)));
+const r=(l,v,f,k)=>({l:l,v:[v],f:f,c:k});
+$("#t-roi").innerHTML="<tr><th>Concepto</th><th>Valor</th></tr>"+[
+["(+) Ahorros totales años 1-6",m(c.sAh)],["(-) Costos operativos totales",m(c.sOp)],["(-) Intereses totales del crédito",m(c.sInt)],["(-) Impuestos totales",m(c.sImp)],
+["(=) Beneficio neto acumulado",m(c.ben),"t"],["(-) Inversión inicial",m(P.inv)],["(=) Ganancia neta",m(c.gan),"t"],
+["ROI = "+m(c.gan)+" / "+m(P.inv),pc(c.roi),"k"],["ROI anual promedio = ROI / 6",pc(c.roiA),"k"]
+].map(x=>"<tr class='"+(x[2]||"")+"'><td>"+x[0]+"</td><td>"+x[1]+"</td></tr>").join("");
+tbl("#t-pu",[{l:"Flujo del proyecto sin deuda",v:c.pu,c:"k"}],"Concepto");
+$("#s-pu").innerHTML="El modelo base resta la inversión en el año 0 y también las cuotas del crédito, por eso es más conservador. Sin deuda: TIR = <b>"+(isNaN(c.tirP)?"N/D":pc(c.tirP))+"</b> y VPN = <b>"+m(c.vpnP)+"</b>.";
+$("#dg").innerHTML="<b>Diagnóstico:</b> el proyecto "+(okV&&okT?"es financieramente viable":"no es financieramente viable con estos supuestos")+". VPN de "+m(c.vpn)+", TIR de "+(isNaN(c.tir)?"N/D":pc(c.tir))+" frente a una TMRR de "+pc(P.tmrr)+" y ROI acumulado de "+pc(c.roi)+" ("+pc(c.roiA)+" promedio anual). Los ahorros por reducir accidentalidad suman "+m(c.sAh)+" en 6 años.";
+const Y1=Y.slice(1),L1=L.slice(1);
+let o=base("Ahorros por rubro vs. costos operativos");o.scales.x={stacked:true};o.scales.y.stacked=true;
+chart("#c1",{type:"bar",data:{labels:L1,datasets:P.items.map((it,i)=>({label:it.n,data:Y1.map(n=>c.sav[i][n]),backgroundColor:col[i],stack:"a"})).concat([{type:"line",label:"Costos operativos",data:Y1.map(n=>c.op[n]),borderColor:"#C00000",backgroundColor:"#C00000",tension:.2}])},options:o});
+o=base("Composición de la cuota del crédito y saldo");o.scales.x={stacked:true};o.scales.y.stacked=true;
+chart("#c2",{type:"bar",data:{labels:L1,datasets:[{label:"Abono a capital",data:Y1.map(n=>c.ab[n]),backgroundColor:"#1F4E78",stack:"a"},{label:"Intereses",data:Y1.map(n=>c.int[n]),backgroundColor:"#ED7D31",stack:"a"},{type:"line",label:"Saldo final",data:Y1.map(n=>c.fin[n]),borderColor:"#70AD47",backgroundColor:"#70AD47",tension:.2}]},options:o});
+chart("#c3",{type:"bar",data:{labels:L,datasets:[{label:"FCN",data:c.fcn,backgroundColor:c.fcn.map(v=>v<0?"#C00000":"#2F5496")},{type:"line",label:"FCN acumulado",data:c.acu,borderColor:"#70AD47",backgroundColor:"#70AD47",tension:.2}]},options:base("Flujo de caja neto y acumulado")});
+const pts=[];for(let i=0;i<=150;i+=3)pts.push({x:i,y:npv(i/100,c.fcn)});
+o=base("VPN según la tasa de descuento");
+o.scales.x={type:"linear",title:{display:true,text:"Tasa de descuento (%)"}};
+chart("#c4",{type:"scatter",data:{datasets:[{label:"VPN",data:pts,showLine:true,borderColor:"#1F4E78",pointRadius:0,tension:.2},{label:"TMRR",data:[{x:P.tmrr*100,y:c.vpn}],backgroundColor:"#ED7D31",pointRadius:7},{label:"TIR (VPN = 0)",data:isNaN(c.tir)?[]:[{x:c.tir*100,y:0}],backgroundColor:"#70AD47",pointRadius:7}]},options:o})}
+$("#rs").onclick=()=>{P=JSON.parse(JSON.stringify(DEF));build();run()};
+build();run();
+</script>
+</body>
+</html>
